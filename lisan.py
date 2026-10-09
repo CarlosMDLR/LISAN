@@ -134,6 +134,7 @@ def main():
         seg_args = shlex.split(args.segment_params) if args.segment_params else None
         make_masks(
             input_dir,
+            filters=filters,
             output_dir=Path(args.mask_output_dir),
             noisechisel_args=nc_args,
             segment_args=seg_args,

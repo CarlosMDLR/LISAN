@@ -89,10 +89,16 @@ def make_catalogs(
             "--minnumfalse=1",
             "--keepmaxnearriver",
         ]
-
+        
     for flt in filters:
-        pat = re.compile(rf"{re.escape(flt)}.*\.fits$", re.IGNORECASE)
-        files = sorted([p for p in input_dir.iterdir() if p.is_file() and pat.search(p.name)])
+        files = sorted([
+            p for p in input_dir.iterdir()
+            if (
+                p.is_file()
+                and p.suffix.lower() == ".fits"
+                and p.stem.rsplit("_", 1)[-1].lower() == flt.lower()
+            )
+        ])
         if not files:
             continue
 

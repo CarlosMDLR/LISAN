@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Optional, List
+from typing import Iterable, Optional, List
 
 from tqdm import tqdm
 
@@ -28,12 +28,13 @@ def _run(cmd: List[str]) -> None:
 def make_masks(
     input_dir: Path,
     *,
+    filters: Iterable[str],
     output_dir: Path,
     noisechisel_args: Optional[List[str]] = None,
     segment_args: Optional[List[str]] = None,
 ) -> None:
     """
-    Create masks for all FITS files in a directory.
+    Create masks for FITS images whose final filename token matches a requested filter.
 
     A mask is considered completed when both astnoisechisel and astsegment
     finish successfully.
@@ -42,6 +43,9 @@ def make_masks(
     ----------
     input_dir : Path
         Directory containing FITS images.
+    filters : iterable of str
+        Accepted filter labels, e.g. ('g', 'r'). Input FITS filenames must
+        follow the <GALAXY>_<FILTER>.fits convention.
     output_dir : Path
         Base output directory for mask products.
     noisechisel_args : list of str, optional
@@ -78,7 +82,19 @@ def make_masks(
             "--quiet",
         ]
 
-    fits_files = sorted(input_dir.glob("*.fits"))
+    selected_filters = {str(flt).strip().lower() for flt in filters if str(flt).strip()}
+    fits_files = sorted(
+        p for p in input_dir.iterdir()
+        if (
+            p.is_file()
+            and p.suffix.lower() == ".fits"
+            and "_" in p.stem
+            and p.stem.rsplit("_", 1)[-1].lower() in selected_filters
+        )
+    )
+
+    if not fits_files:
+        print(f"[masking] No FITS files matched filters {sorted(selected_filters)} in {input_dir}")
 
     # Progress bar: one step == one completed mask
     for image in tqdm(

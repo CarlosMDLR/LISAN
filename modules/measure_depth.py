@@ -111,7 +111,14 @@ def calculate_depth(
 
     for flt in filters:
         pat = re.compile(rf"_{re.escape(flt)}.*\.fits$", re.IGNORECASE)
-        files = sorted(p for p in directorio.iterdir() if p.is_file() and pat.search(p.name))
+        files = sorted([
+            p for p in directorio.iterdir()
+            if (
+                p.is_file()
+                and p.suffix.lower() == ".fits"
+                and p.stem.rsplit("_", 1)[-1].lower() == flt.lower()
+            )
+        ])
 
         it = tqdm(files, desc=f"Depth {flt}", disable=not show_progress)
         for ruta_imagen in it:

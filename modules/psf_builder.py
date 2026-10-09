@@ -580,9 +580,14 @@ class PSFBuilder:
             print(f"\n Filter: {flt}")
             print("\n" + 40 * "=")
 
-            fits_files = sorted(
-                [p.name for p in self.directorio.iterdir() if p.is_file() and re.search(flt + r".*\.fits$", p.name)]
-            )
+            fits_files = sorted([
+                p.name for p in self.directorio.iterdir()
+                if (
+                    p.is_file()
+                    and p.suffix.lower() == ".fits"
+                    and p.stem.rsplit("_", 1)[-1].lower() == flt.lower()
+                )
+            ])
             if not fits_files:
                 continue
 

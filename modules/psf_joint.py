@@ -237,7 +237,7 @@ def load_lisan_parts(
     outer_dirs = []
     if gal_outer_dir.exists():
         outer_dirs = sorted([p for p in gal_outer_dir.iterdir() if p.is_dir() and p.name.endswith(f"_{flt}")])
-
+    
     # If structure differs, fallback to rglob
     if not inner_dirs:
         inner_dirs = _collect(inner_root, rf"{re.escape(gal)}_.*_{re.escape(flt)}$")
@@ -1489,7 +1489,7 @@ def main():
     # -----------------------
     # Validación CLI coherente
     # -----------------------
-    if args.export_circular and args.circular_radius is None:
+    if args.circular_radius is None:
         raise SystemExit("--export-circular requiere --circular-radius (ODD).")
     if args.circular_radius is not None:
         # fuerza impar aquí (falla con error claro)
@@ -1544,30 +1544,29 @@ def main():
     std_final = None
     meta = {}
 
-    if args.export_circular:
-        # powerlaw GUI returns profile merged PSF+PL out to circular_radius
-        r_final, y_final, std_final, meta = interactive_powerlaw(
-            r_joined, y_joined, None,
-            extrap_radius=int(args.circular_radius),
-        )
+    # powerlaw GUI returns profile merged PSF+PL out to circular_radius
+    r_final, y_final, std_final, meta = interactive_powerlaw(
+        r_joined, y_joined, None,
+        extrap_radius=int(args.circular_radius),
+    )
 
-        # -----------------------
-        # Circularize to 2D
-        # -----------------------
-        name_control = f"{args.dir}_{args.filter}"
-        final_dir = Path(args.final_root) / "PSFs_complete" / name_control
-        final_dir.mkdir(parents=True, exist_ok=True)
+    # -----------------------
+    # Circularize to 2D
+    # -----------------------
+    name_control = f"{args.dir}_{args.filter}"
+    final_dir = Path(args.final_root) / "PSFs_complete" / name_control
+    final_dir.mkdir(parents=True, exist_ok=True)
 
-        psf2d_path, psfprof_path = circularize_profile_to_2d(
-            r_px=r_final,
-            mean=y_final,
-            out_dir=final_dir,
-            name_control=name_control,
-            radius=int(args.circular_radius),
-        )
+    psf2d_path, psfprof_path = circularize_profile_to_2d(
+        r_px=r_final,
+        mean=y_final,
+        out_dir=final_dir,
+        name_control=name_control,
+        radius=int(args.circular_radius),
+    )
 
-        print(f"\nSaved circularized 2D PSF: {psf2d_path}")
-        print(f"Saved radial profile of 2D PSF: {psfprof_path}")
+    print(f"\nSaved circularized 2D PSF: {psf2d_path}")
+    print(f"Saved radial profile of 2D PSF: {psfprof_path}")
 
     # Diagnostics (siempre)
     if r_final.size > 0:

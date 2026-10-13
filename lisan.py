@@ -100,7 +100,7 @@ def parse_args():
     psf_join_group.add_argument("--join-outer-root", default="./PSF_files/Outer_parts")
     psf_join_group.add_argument("--join-external-outer-stack", default=None)
     psf_join_group.add_argument("--join-external-outer-profile", default=None)
-    psf_join_group.add_argument("--join-circular-radius", type=int, default=None)
+    psf_join_group.add_argument("--join-circular-radius", type=int, default=6001)
 
     return parser.parse_args()
 
@@ -171,7 +171,7 @@ def main():
             make_plots=not args.cats_no_plots,
             show_progress=True,
         )
-
+    
     if args.build_psf:
         parts = _parse_list_csv(args.psf_parts)
         min_dist = _parse_list_csv(args.psf_min_dist)
@@ -218,6 +218,7 @@ def main():
         builder.build()
 
     if args.join_psf:
+        
         if not filters:
             raise SystemExit("--filters is required when using --join-psf")
 
@@ -225,13 +226,13 @@ def main():
             p for p in input_dir.iterdir()
             if p.is_file() and p.suffix.lower() == ".fits"
         ])
-
+        
         if not fits_files:
             raise SystemExit(f"No FITS files found in {input_dir}")
 
         for image in fits_files:
             name_parts = image.stem.split("_")
-
+            
             if len(name_parts) < 2:
                 print(f"[skip] Cannot infer galaxy/filter from filename: {image.name}")
                 continue
@@ -248,7 +249,7 @@ def main():
             print("\n" + 60 * "=")
             print(f"Joining PSF for galaxy={gal}, filter={flt}")
             print(60 * "=")
-
+            
             argv = [
                 "psf_joint.py",
                 "--dir", str(gal),
